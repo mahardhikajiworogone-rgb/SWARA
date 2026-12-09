@@ -814,7 +814,7 @@ window.v31LoadLibrary=async function(){
  if(!currentUid()){if(status)status.textContent='Login dengan akun Supabase untuk mengakses Voice Library cloud.';list.innerHTML='<div class="v31-item">Mode Guest/Local: audio hanya dapat disimpan di perangkat ini. Login untuk library cloud.</div>';return;}
  try{
   if(status)status.textContent='Memuat library...';
-  var rows=await v31Rest('GET','voice_library_items','?select=id,title,storage_path,content_type,created_at,is_favorite&order=created_at.desc&limit=100');
+  var rows=await v31Rest('GET','voice_library_items','?select=id,user_id,title,storage_path,content_type,created_at,is_favorite&user_id=eq.'+encodeURIComponent(currentUid())+'&order=created_at.desc&limit=100');
   v31VoiceItems=rows||[];renderVoiceLibrary(false);
   if(status)status.textContent=v31VoiceItems.length+' audio tersimpan di cloud.';
  }catch(e){if(status)status.textContent='Belum dapat memuat Voice Library: '+e.message+' Pastikan SQL SWARA V3.1 sudah dijalankan.';}
@@ -823,7 +823,7 @@ function renderVoiceLibrary(favoritesOnly){
  var list=document.getElementById('v31-library-list');if(!list)return;
  var items=v31VoiceItems.filter(function(x){return !favoritesOnly||x.is_favorite;});
  if(!items.length){list.innerHTML='<div class="v31-item">Belum ada audio'+(favoritesOnly?' favorit':' tersimpan')+'. Buat suara lalu tekan Simpan ke Library.</div>';return;}
- list.innerHTML=items.map(function(x){return '<div class="v31-item"><b>'+esc(x.title||'Voice Project')+'</b><div class="v31-muted">'+new Date(x.created_at).toLocaleString('id-ID')+'</div><audio controls preload="none" src="" data-voice-id="'+esc(x.id)+'"></audio><div class="v31-actions"><button class="btn btn-ghost" onclick="v31PlayItem(\''+esc(x.id)+'\')">▶ Putar</button><button class="btn btn-ghost" onclick="v31ToggleFavorite(\''+esc(x.id)+'\','+(!x.is_favorite)+')">'+(x.is_favorite?'★ Favorit':'☆ Favoritkan')+'</button><button class="btn btn-ghost" onclick="v31DownloadItem(\''+esc(x.id)+'\')">↓ Download</button><button class="btn btn-ghost" onclick="v31DeleteItem(\''+esc(x.id)+'\')">Hapus</button></div></div>';}).join('');
+ list.innerHTML=items.map(function(x){return '<div class="v31-item" data-library-item="'+esc(x.id)+'"><b>'+esc(x.title||'Voice Project')+'</b><div class="v31-muted">'+new Date(x.created_at).toLocaleString('id-ID')+' · '+esc(x.content_type||'audio')+'</div><audio controls preload="none" data-voice-id="'+esc(x.id)+'" style="width:100%;margin-top:9px"></audio><div class="v31-actions"><button class="btn btn-ghost" onclick="v31PlayItem(\''+esc(x.id)+'\')">▶ Putar</button><button class="btn btn-ghost" onclick="v31RenameItem(\''+esc(x.id)+'\')">✎ Rename</button><button class="btn btn-ghost" onclick="v31ToggleFavorite(\''+esc(x.id)+'\','+(!x.is_favorite)+')">'+(x.is_favorite?'★ Favorit':'☆ Favoritkan')+'</button><button class="btn btn-ghost" onclick="v31DownloadItem(\''+esc(x.id)+'\')">↓ Download</button><button class="btn btn-ghost" onclick="v31DeleteItem(\''+esc(x.id)+'\')">Hapus</button></div></div>';}).join('');
 }
 async function v31SignedVoice(item){
  var signed=await v31Storage('POST','object/sign/'+V31_BUCKET_VOICE+'/'+item.storage_path,JSON.stringify({expiresIn:3600}));
@@ -834,25 +834,41 @@ window.v31PlayItem=async function(id){
  catch(e){alert('Tidak dapat memutar audio: '+e.message);}
 };
 window.v31DownloadItem=async function(id){
- try{var item=v31VoiceItems.find(function(x){return x.id===id;});if(!item)return;var u=await v31SignedVoice(item),r=await fetch(u),b=await r.blob(),a=document.createElement('a'),obj=URL.createObjectURL(b);a.href=obj;a.download=(item.title||'swara-audio')+'.'+(item.content_type==='audio/mpeg'?'mp3':'wav');a.click();URL.revokeObjectURL(obj);}
+ try{var item=v31VoiceItems.find(function(x){return x.id===id;});if(!item)return;var u=await v31SignedVoice(item),r=await fetch(u),b=await r.blob(),a=document.createElement('a'),obj=URL.createObjectURL(b);a.href=obj;a.download=(item.title||'swara-audio')+'.'+(item.content_type==='audio/mpeg'?'mp3':'wav');document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(obj);},1500);}
  catch(e){alert('Download gagal: '+e.message);}
 };
 window.v31ToggleFavorite=async function(id,value){
- try{await v31Rest('PATCH','voice_library_items','?id=eq.'+encodeURIComponent(id),{is_favorite:value});var item=v31VoiceItems.find(function(x){return x.id===id;});if(item)item.is_favorite=value;renderVoiceLibrary(false);}
+ try{await v31Rest('PATCH','voice_library_items','?id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(currentUid()),{is_favorite:value});var item=v31VoiceItems.find(function(x){return x.id===id;});if(item)item.is_favorite=value;renderVoiceLibrary(false);}
  catch(e){alert('Gagal mengubah favorit: '+e.message);}
 };
+window.v31RenameItem=async function(id){
+ var item=v31VoiceItems.find(function(x){return x.id===id;});if(!item)return;
+ var next=prompt('Nama audio:',item.title||'Voice Project');if(next===null)return;next=next.trim();if(!next)return alert('Nama audio tidak boleh kosong.');
+ try{await v31Rest('PATCH','voice_library_items','?id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(currentUid()),{title:next.slice(0,80)});item.title=next.slice(0,80);renderVoiceLibrary(false);}
+ catch(e){alert('Gagal mengganti nama audio: '+e.message);}
+};
 window.v31DeleteItem=async function(id){
- if(!confirm('Hapus audio ini dari Voice Library?'))return;
- try{var item=v31VoiceItems.find(function(x){return x.id===id;});if(!item)return;await v31Storage('DELETE','object/'+V31_BUCKET_VOICE+'/'+item.storage_path);await v31Rest('DELETE','voice_library_items','?id=eq.'+encodeURIComponent(id));v31VoiceItems=v31VoiceItems.filter(function(x){return x.id!==id;});renderVoiceLibrary(false);}
- catch(e){alert('Gagal menghapus audio: '+e.message);}
+ if(!confirm('Hapus audio ini secara permanen dari Voice Library?'))return;
+ try{
+  var item=v31VoiceItems.find(function(x){return x.id===id;});if(!item)return;
+  if(item.user_id&&item.user_id!==currentUid())throw new Error('Akses ditolak untuk audio milik akun lain.');
+  /* Supabase Storage remove memakai DELETE pada endpoint bucket dengan body prefixes. */
+  await v31Storage('DELETE','object/'+V31_BUCKET_VOICE,JSON.stringify({prefixes:[item.storage_path]}),'application/json');
+  await v31Rest('DELETE','voice_library_items','?id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(currentUid()));
+  v31VoiceItems=v31VoiceItems.filter(function(x){return x.id!==id;});renderVoiceLibrary(false);
+  var status=document.getElementById('v31-library-status');if(status)status.textContent='Audio berhasil dihapus dari Library dan cloud.';
+ }catch(e){alert('Gagal menghapus audio: '+e.message);}
 };
 async function v31SaveAudioToCloud(title,blob){
  if(!currentUid())throw new Error('Login Supabase diperlukan untuk menyimpan audio ke cloud.');
- if(!blob)throw new Error('Belum ada audio hasil generate. Generate suara terlebih dahulu.');
- var uid=currentUid(),ext=blob.type==='audio/mpeg'?'mp3':'wav',path=uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
- await v31Storage('POST','object/'+V31_BUCKET_VOICE+'/'+path,blob,blob.type||'audio/wav');
- var rows=await v31Rest('POST','voice_library_items','',[{user_id:uid,title:(title||'Voice Project').slice(0,80),storage_path:path,content_type:blob.type||'audio/wav',is_favorite:false}]);
- return rows&&rows[0];
+ if(!blob||!blob.size)throw new Error('Belum ada audio hasil generate. Generate suara terlebih dahulu.');
+ var uid=currentUid(),mime=blob.type||'audio/wav',ext=mime.indexOf('mpeg')>=0?'mp3':(mime.indexOf('ogg')>=0?'ogg':'wav'),path=uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+ await v31Storage('POST','object/'+V31_BUCKET_VOICE+'/'+path,blob,mime,{'x-upsert':'false'});
+ try{
+  var rows=await v31Rest('POST','voice_library_items','',[{user_id:uid,title:(title||'Voice Project').slice(0,80),storage_path:path,content_type:mime,is_favorite:false}]);
+  if(!rows||!rows[0])throw new Error('Audio terupload, tetapi metadata Library tidak berhasil dibuat.');
+  return rows[0];
+ }catch(e){try{await v31Storage('DELETE','object/'+V31_BUCKET_VOICE,JSON.stringify({prefixes:[path]}),'application/json');}catch(cleanErr){console.warn('Cleanup audio upload gagal:',cleanErr.message);}throw e;}
 }
 window.v31RenameConversation=async function(id,oldTitle){
  var n=prompt('Nama percakapan baru:',oldTitle||'Percakapan');if(!n||!n.trim())return;
@@ -882,11 +898,16 @@ function install(){
  }
  v31LoadAvatar();
 }
-var origSaveProject=window.saveProject;
+var origSaveProject=window.saveProject, v31SavingAudio=false;
 window.saveProject=function(){
  var t=(document.getElementById('voiceText')||{}).value||(document.getElementById('ttsText')||{}).value||'Voice Project';
  if(currentUid()&&__geminiWavBlob){
-  v31SaveAudioToCloud(t.slice(0,80),__geminiWavBlob).then(function(){alert('Audio tersimpan di My Voice Library cloud.');v31LoadLibrary();}).catch(function(e){alert('Metadata History lokal tetap tersimpan, tetapi upload cloud gagal: '+e.message);});
+  if(v31SavingAudio){alert('Audio sedang disimpan. Tunggu sebentar.');return;}
+  v31SavingAudio=true;
+  var saveBtn=document.querySelector('#page-create button[onclick*=\"saveProject\"]');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Menyimpan ke Library...';}
+  v31SaveAudioToCloud(t.slice(0,80),__geminiWavBlob).then(function(){alert('Audio berhasil disimpan ke My Voice Library cloud.');v31LoadLibrary();}).catch(function(e){alert('Gagal menyimpan audio ke cloud: '+e.message);}).finally(function(){v31SavingAudio=false;if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='☁ Simpan Audio ke Library';}});
+ }else if(!currentUid()){
+  alert('Login menggunakan akun Supabase untuk menyimpan audio ke My Voice Library cloud.');
  }
  if(typeof origSaveProject==='function')origSaveProject();
 };
