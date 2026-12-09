@@ -654,8 +654,10 @@ function updateBadge(){
 })();
 </script>
 <style id="swara-v31-style">
-.v31-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #ef3340;box-shadow:0 0 24px #ef334055;background:#25252d}
+.v31-avatar{width:92px;height:92px;box-sizing:border-box;padding:9px;border-radius:50%;object-fit:contain;object-position:center;border:3px solid #ef3340;box-shadow:0 0 24px #ef334055;background:#25252d}
 .v31-avatar-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#avatarBtn{display:grid!important;place-items:center;overflow:hidden;padding:0!important;flex:0 0 38px}
+#avatarBtn .v31-header-avatar{display:block;width:78%;height:78%;border-radius:50%;object-fit:contain;object-position:center;background:transparent}
 .v31-panel{border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin:12px 0;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 12px 30px rgba(0,0,0,.12)}
 .v31-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .v31-actions button{flex:1;min-width:110px}
@@ -671,6 +673,11 @@ body:not(.dark) .v31-panel,body:not(.dark) .v31-item{background:#fff;border-colo
 'use strict';
 var V31_BUCKET_AVATAR='avatars', V31_BUCKET_VOICE='voice-library';
 var v31AvatarUrl='', v31VoiceItems=[], v31Busy=false;
+function setHeaderAvatar(url){
+ var top=document.getElementById('avatarBtn');if(!top)return;
+ if(url){top.innerHTML='<img class=\"v31-header-avatar\" alt=\"Foto profil\" src=\"'+esc(url)+'\">';}
+ else{top.textContent=((state&&state.user&&state.user.name)||'S').charAt(0).toUpperCase();}
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function currentSession(){try{return __supaLoadSession();}catch(e){return null;}}
 function currentUid(){var ss=currentSession();return ss&&ss.user&&ss.user.id?ss.user.id:(state.user&&state.user.supabase_id)||'';}
@@ -693,6 +700,8 @@ async function v31Rest(method,table,query,body){
  return data;
 }
 function profileMarkup(){
+ /* Guard against the DOMContentLoaded + window.load installers both running. */
+ if(document.getElementById('v31-profile-panel')){var existingName=document.getElementById('v31-display-name');if(existingName)existingName.value=(state.user&&state.user.name)||existingName.value||'';return;}
  var card=document.createElement('div');card.className='v31-panel';card.id='v31-profile-panel';
  card.innerHTML='<div class="v31-avatar-wrap"><img id="v31-avatar-preview" class="v31-avatar" alt="Foto profil" src="'+(v31AvatarUrl||'')+'" onerror="this.style.display=\'none\'"><div><b style="font-size:18px">Foto Profil</b><div class="v31-muted">JPG, PNG atau WebP · maksimal 2 MB</div><div class="v31-actions"><button class="btn btn-red" type="button" onclick="document.getElementById(\'v31-avatar-file\').click()">Upload Foto</button><button class="btn btn-ghost" type="button" onclick="v31RemoveAvatar()">Hapus</button></div></div></div><input class="v31-hidden" id="v31-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="v31UploadAvatar(this.files[0])"><p class="small" id="v31-avatar-status" aria-live="polite"></p><label>Nama tampilan</label><input class="v31-input" id="v31-display-name" maxlength="60" placeholder="Nama kamu"><button class="btn btn-red" type="button" onclick="v31SaveProfile()">Simpan Profil</button><p class="small" id="v31-profile-status"></p>';
  var account=document.getElementById('page-account');if(account)account.insertBefore(card,account.firstChild);
@@ -739,7 +748,7 @@ window.v31UploadAvatar=async function(file){
   var ss=currentSession(),meta=Object.assign({},(ss.user&&ss.user.user_metadata)||{},{avatar_path:path});
   await v31UpdateAuthUser({data:meta});
   var im=document.getElementById('v31-avatar-preview');if(im){im.src=v31AvatarUrl+(v31AvatarUrl.indexOf('?')>=0?'&':'?')+'t='+Date.now();im.style.display='block';}
-  var top=document.getElementById('avatarBtn');if(top){top.innerHTML='<img src="'+esc(im?im.src:v31AvatarUrl)+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';}
+  setHeaderAvatar(im?im.src:v31AvatarUrl);
   if(status)status.textContent='Foto profil berhasil diupload ke Supabase Storage. ✅';
  }catch(e){if(status)status.textContent='Gagal upload: '+e.message;else alert(e.message);}
 };
@@ -757,7 +766,7 @@ window.v31RemoveAvatar=async function(){
   var ss=currentSession(),meta=Object.assign({},(ss.user&&ss.user.user_metadata)||{});delete meta.avatar_path;
   await v31UpdateAuthUser({data:meta});v31AvatarUrl='';
   var im=document.getElementById('v31-avatar-preview');if(im){im.removeAttribute('src');im.style.display='none';}
-  var top=document.getElementById('avatarBtn');if(top)top.textContent=(state.user.name||'S').charAt(0).toUpperCase();
+  setHeaderAvatar('');
   if(status)status.textContent='Foto profil dihapus.';
  }catch(e){if(status)status.textContent='Gagal menghapus foto: '+e.message;}
 };
@@ -782,8 +791,8 @@ async function v31LoadAvatar(){
   if(!path)return;
   var signed=await v31Storage('POST','object/sign/'+V31_BUCKET_AVATAR+'/'+path,JSON.stringify({expiresIn:3600}));
   var u=signed.signedURL||signed.signedUrl||'';v31AvatarUrl=u.indexOf('http')===0?u:(__supaCfg().url+'/storage/v1'+u);
-  var im=document.getElementById('v31-avatar-preview');if(im){im.src=v31AvatarUrl;im.style.display='block';}
-  var top=document.getElementById('avatarBtn');if(top)top.innerHTML='<img src="'+esc(v31AvatarUrl)+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+  var im=document.getElementById('v31-avatar-preview');if(im){im.src=v31AvatarUrl+(v31AvatarUrl.indexOf('?')>=0?'&':'?')+'t='+Date.now();im.style.display='block';}
+  setHeaderAvatar(v31AvatarUrl);
  }catch(e){console.log('avatar load',e.message);}
 }
 window.v31LoadLibrary=async function(){
