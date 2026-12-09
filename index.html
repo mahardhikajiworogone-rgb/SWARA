@@ -761,14 +761,27 @@ async function v31UpdateAuthUser(body){
 window.v31RemoveAvatar=async function(){
  var status=document.getElementById('v31-avatar-status');
  try{
-  if(!currentUid())throw new Error('Login Supabase diperlukan.');
-  await v31Storage('DELETE','object/'+V31_BUCKET_AVATAR+'/'+currentUid()+'/avatar.webp');
-  var ss=currentSession(),meta=Object.assign({},(ss.user&&ss.user.user_metadata)||{});delete meta.avatar_path;
-  await v31UpdateAuthUser({data:meta});v31AvatarUrl='';
-  var im=document.getElementById('v31-avatar-preview');if(im){im.removeAttribute('src');im.style.display='none';}
+  var uid=currentUid();
+  if(!uid)throw new Error('Login Supabase diperlukan.');
+  var ss=currentSession();
+  var oldMeta=(ss&&ss.user&&ss.user.user_metadata)||{};
+  var avatarPath=oldMeta.avatar_path|| (uid+'/avatar.webp');
+  /* Supabase Storage remove API memakai DELETE pada endpoint bucket,
+     dengan JSON body { prefixes: [path] }, bukan DELETE ke URL object
+     individual tanpa body. */
+  await v31Storage('DELETE','object/'+V31_BUCKET_AVATAR,JSON.stringify({prefixes:[avatarPath]}),'application/json');
+  var meta=Object.assign({},oldMeta);
+  delete meta.avatar_path;
+  await v31UpdateAuthUser({data:meta});
+  v31AvatarUrl='';
+  var im=document.getElementById('v31-avatar-preview');
+  if(im){im.removeAttribute('src');im.style.display='none';}
   setHeaderAvatar('');
-  if(status)status.textContent='Foto profil dihapus.';
- }catch(e){if(status)status.textContent='Gagal menghapus foto: '+e.message;}
+  if(status)status.textContent='Foto profil berhasil dihapus dari Supabase Storage. ✅';
+ }catch(e){
+  if(status)status.textContent='Gagal menghapus foto: '+e.message;
+  else alert('Gagal menghapus foto: '+e.message);
+ }
 };
 window.v31SaveProfile=async function(){
  var name=(document.getElementById('v31-display-name')||{}).value||'',status=document.getElementById('v31-profile-status');name=name.trim();
