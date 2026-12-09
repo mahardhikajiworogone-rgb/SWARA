@@ -84,6 +84,92 @@ function __md(s){ var e=__escapeHtml(s); e=e.replace(/\*\*([^\*]+)\*\*/g,'<b>$1<
   /* Banner Provider di Create + Status Tahap 1 di Login: sembunyikan via atribut data */
   [data-swara-hide="1"]{ display:none !important; }
 </style>
+
+<style id="swara-3d-redesign-v1">
+/* SWARA 3D REDESIGN — presentation layer only */
+:root{color-scheme:dark}
+html{background:#080910}
+body{background:radial-gradient(ellipse at 50% -10%,#25202b 0%,#10111a 42%,#07080d 100%);color:#f7f7fb;max-width:480px;min-height:100vh;padding-bottom:100px;overflow-x:hidden}
+body.dark{background:radial-gradient(ellipse at 50% -10%,#25202b 0%,#10111a 42%,#07080d 100%);color:#f7f7fb}
+body:not(.dark){background:#f5f6fa;color:#171923}
+.top{position:sticky;top:0;z-index:40;background:rgba(9,10,17,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07);padding:13px 18px}
+body:not(.dark) .top{background:rgba(248,249,252,.88);border-color:rgba(20,20,30,.08)}
+.logo-img,.logo-fallback{width:48px;height:48px;border-radius:15px;box-shadow:0 7px 22px rgba(229,35,46,.35)}
+.top b{font-size:17px;letter-spacing:.3px}
+.small{color:#a6a8b5}
+body:not(.dark) .small{color:#737887}
+.page{padding:16px 17px 28px}
+.page h2{font-size:25px;letter-spacing:-.7px;margin:12px 0 7px}
+.page h3{font-size:19px;letter-spacing:-.35px;margin:25px 0 13px}
+.card{background:linear-gradient(145deg,rgba(37,39,54,.88),rgba(17,18,28,.96));border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:17px;box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.10);color:#f7f7fb}
+body:not(.dark) .card{background:linear-gradient(145deg,#fff,#f3f4fa);border-color:#e4e5ed;color:#171923;box-shadow:0 10px 24px rgba(35,38,55,.08),inset 0 1px 0 #fff}
+.btn{border-radius:15px;transition:transform .18s ease,box-shadow .18s ease}
+.btn:active,.quick:active{transform:translateY(2px) scale(.985)}
+.btn-red{background:linear-gradient(135deg,#ff4b57,#c90d26);box-shadow:0 8px 20px rgba(229,35,46,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-white{background:linear-gradient(145deg,#fff,#e9eaf0);color:#d51f31;border:0}
+.btn-ghost{background:linear-gradient(145deg,#30313e,#1d1e29);color:#f5f5fa;border:1px solid rgba(255,255,255,.1)}
+body:not(.dark) .btn-ghost{background:linear-gradient(145deg,#fff,#e9eaf0);color:#262938}
+input,textarea,select{background:rgba(10,11,19,.72);color:#f5f5fa;border:1px solid rgba(255,255,255,.16);border-radius:14px}
+body:not(.dark) input,body:not(.dark) textarea,body:not(.dark) select{background:#fff;color:#171923;border-color:#dfe1e9}
+label{color:#c8c9d3}
+body:not(.dark) label{color:#555d70}
+.badge{background:rgba(229,35,46,.16);color:#ff858d;border:1px solid rgba(255,90,100,.22)}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:315px;padding:23px 21px 22px;border:1px solid rgba(255,115,125,.45);border-radius:26px;background:radial-gradient(ellipse at 82% 18%,rgba(255,45,70,.34),transparent 38%),linear-gradient(145deg,#35101d 0%,#17101b 48%,#0d0e17 100%);box-shadow:0 22px 42px rgba(0,0,0,.42),0 0 28px rgba(229,35,46,.17),inset 0 1px 0 rgba(255,255,255,.24)}
+.hero:before{content:"";position:absolute;inset:auto -20% -55% -20%;height:180px;border:1px solid rgba(255,65,83,.55);border-radius:50%;transform:rotate(-9deg);box-shadow:0 0 18px rgba(255,35,60,.55),inset 0 0 20px rgba(255,35,60,.16);z-index:-1}
+.hero h2{font-size:26px;line-height:1.15;margin:2px 0 8px;max-width:290px}
+.hero p{font-size:14px;line-height:1.55;color:#e2dce3;max-width:290px;margin:0 0 16px}
+.hero .btn{max-width:285px;position:relative;z-index:2}
+.swara-hero-scene{height:138px;position:relative;margin:-4px -5px 5px;display:flex;align-items:center;justify-content:center;perspective:600px;overflow:hidden}
+.swara-orbit{position:absolute;width:225px;height:82px;border:1px solid rgba(255,71,91,.72);border-radius:50%;transform:rotateX(66deg) rotateZ(-12deg);box-shadow:0 0 18px rgba(255,37,63,.35),inset 0 0 12px rgba(255,37,63,.18)}
+.swara-orbit.orbit-two{width:175px;height:62px;transform:rotateX(66deg) rotateZ(28deg);opacity:.65}
+.swara-core{position:relative;width:92px;height:92px;border-radius:31px;background:radial-gradient(circle at 32% 24%,#fff 0%,#ff9ba2 7%,#f12c43 29%,#8c102b 68%,#310b1d 100%);transform:rotateX(12deg) rotateY(-18deg) rotateZ(-8deg);box-shadow:inset -12px -14px 24px rgba(0,0,0,.55),inset 5px 5px 12px rgba(255,255,255,.55),0 18px 26px rgba(0,0,0,.5),0 0 38px rgba(255,38,63,.55);animation:swaraFloat 5s ease-in-out infinite}
+.swara-core:before{content:"";position:absolute;inset:23px 17px;border-radius:14px;background:linear-gradient(145deg,rgba(22,8,18,.96),rgba(67,8,27,.8));border:1px solid rgba(255,190,195,.55);box-shadow:inset 0 2px 8px #000}
+.swara-core:after{content:"";position:absolute;width:32px;height:5px;left:30px;top:44px;border-radius:9px;background:#ffeff0;box-shadow:0 0 8px #fff,0 0 18px #ff334f}
+.swara-spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 13px 4px #ff5267}
+.swara-spark.one{top:22px;left:24%}.swara-spark.two{right:21%;bottom:23px;width:5px;height:5px}
+.swara-wave{position:absolute;left:3%;right:3%;bottom:8px;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;opacity:.7}
+.swara-wave i{display:block;width:3px;border-radius:4px;background:#ff6574;box-shadow:0 0 8px #ff304c;animation:swaraWave 1s ease-in-out infinite alternate}
+.swara-wave i:nth-child(3n){height:20px}.swara-wave i:nth-child(3n+1){height:9px;animation-delay:.2s}.swara-wave i:nth-child(3n+2){height:15px;animation-delay:.4s}
+@keyframes swaraFloat{0%,100%{transform:translateY(0) rotateX(12deg) rotateY(-18deg) rotateZ(-8deg)}50%{transform:translateY(-8px) rotateX(17deg) rotateY(-10deg) rotateZ(-3deg)}}
+@keyframes swaraWave{from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(1.15);opacity:1}}
+.grid2{gap:12px}
+.quick{position:relative;min-height:130px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;border-radius:21px;background:linear-gradient(145deg,rgba(44,46,65,.96),rgba(16,17,27,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .2s ease}
+.quick:before{content:"";position:absolute;width:70px;height:70px;right:13px;top:10px;border-radius:22px;background:linear-gradient(145deg,rgba(255,74,93,.95),rgba(116,12,40,.9));transform:rotate(-14deg) perspective(150px) rotateY(-18deg);box-shadow:8px 12px 18px rgba(0,0,0,.35),inset 3px 3px 7px rgba(255,255,255,.38),inset -6px -8px 12px rgba(0,0,0,.3)}
+.quick:nth-child(2):before{background:linear-gradient(145deg,#9b76ff,#4733a5)}
+.quick:nth-child(3):before{background:linear-gradient(145deg,#5abaff,#1551a2)}
+.quick:nth-child(4):before{background:linear-gradient(145deg,#ffbd48,#a84d0d)}
+.quick:after{content:"";position:absolute;right:34px;top:33px;width:28px;height:20px;border:2px solid rgba(255,255,255,.9);border-radius:8px;transform:rotate(-14deg);opacity:.9}
+.quick b,.quick p{position:relative;z-index:1;max-width:78%;margin:0}
+.quick b{font-size:15px}.quick p{margin-top:7px;line-height:1.45}
+.nav{background:rgba(10,11,18,.88);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.25);padding:10px 4px 9px}
+body:not(.dark) .nav{background:rgba(255,255,255,.9);border-color:#e1e3eb}
+.nav button{color:#9a9cab}.nav button.active{color:#ff5361;text-shadow:0 0 12px rgba(255,55,75,.45)}
+.progress{background:#333441}.progress i{background:linear-gradient(90deg,#ff7a83,#e5232e);box-shadow:0 0 12px rgba(229,35,46,.5)}
+.warn{background:rgba(255,190,65,.1);border-color:rgba(255,190,65,.28);color:#ffe1a0}
+body:not(.dark) .warn{background:#fff8e6;color:#74500b}
+#splash{background:radial-gradient(circle at 50% 40%,#32101e,#0b0c13 70%)}
+#splash h1{color:#fff!important;text-shadow:0 0 22px rgba(255,40,65,.45)}
+#splash .splash-listen{color:#eee!important}
+#splash .splash-powered{color:#aaa!important}
+#splash .splash-lewati{background:linear-gradient(135deg,#ff4b57,#c90d26)!important;color:#fff!important;box-shadow:0 8px 22px rgba(229,35,46,.35)}
+#page-home>h2{font-size:29px;margin-top:18px}
+#page-home>.small{font-size:14px;margin-bottom:18px}
+#page-home .hero{margin-bottom:25px}
+#page-home .grid2 .quick{min-height:142px}
+#chatBox{background:rgba(8,9,16,.65)!important;border-color:rgba(255,255,255,.12)!important}
+#chatBox>div{background:linear-gradient(145deg,#292b3b,#171824)!important;border-color:rgba(255,255,255,.1)!important;color:#fff}
+body:not(.dark) #chatBox{background:#f1f2f7!important}
+body:not(.dark) #chatBox>div{background:#fff!important;color:#171923}
+body.dark .card{background:linear-gradient(145deg,rgba(37,39,54,.88),rgba(17,18,28,.96));border-color:rgba(255,255,255,.13);box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.10)}
+body.dark .quick{background:linear-gradient(145deg,rgba(44,46,65,.96),rgba(16,17,27,.98));border-color:rgba(255,255,255,.14);box-shadow:0 10px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+body.dark .nav{background:rgba(10,11,18,.88);backdrop-filter:blur(20px);border-color:rgba(255,255,255,.12);box-shadow:0 -8px 28px rgba(0,0,0,.25)}
+body.dark input,body.dark textarea,body.dark select{background:rgba(10,11,19,.72);color:#f5f5fa;border-color:rgba(255,255,255,.16)}
+body.dark .btn-ghost{background:linear-gradient(145deg,#30313e,#1d1e29);color:#f5f5fa;border:1px solid rgba(255,255,255,.1)}
+body.dark .btn-white{background:linear-gradient(145deg,#fff,#e9eaf0);color:#d51f31;border:0}
+body.dark .progress{background:#333441}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+
 </head><body>
 <div id="splash" onclick="document.getElementById('splash').style.display='none'"><img class="biglogo" src="logo.jpg" alt="SWARA logo" style="width:160px;height:160px;border-radius:36px;box-shadow:0 0 0 8px rgba(229,35,46,.08),0 16px 44px rgba(229,35,46,.45)"><h1 style="margin:28px 0 4px;font-size:52px;letter-spacing:1px;line-height:1">SWARA</h1><div style="color:#E5232E;font-weight:800;font-size:23px">Give AI a Voice.</div><div class="splash-listen" style="margin-top:8px;font-weight:600;font-size:22px;color:#111">Listen. Understand. Speak. Act.</div><div class="splash-powered" style="margin-top:56px;color:#888;font-size:15px;letter-spacing:4px">POWERED BY IdeA1</div><button class="splash-lewati" style="width:100%;max-width:420px;margin-top:28px;background:#F4F5F7;border:0;border-radius:18px;padding:18px;font-size:20px;font-weight:800;color:#111;cursor:pointer" onclick="document.getElementById('splash').style.display='none';return false;">Lewati &rarr;</button></div>
 <div class="top"><div class="row"><img class="logo-img" src="logo.jpg" alt="SWARA" onerror="this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='grid';"><div class="logo-fallback">S</div><div><b>SWARA</b><div class="small">Give AI a Voice.</div></div></div><div class="row"><span class="badge" id="geminiBadge">● Gemini: Belum Terhubung</span><button id="themeBtn" onclick="toggleTheme();return false;" title="Ganti tema gelap / terang" style="border:0;background:#F4F5F7;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer">🌙</button><button onclick="__safeShow('account');try{__swaraFillCfg();}catch(e){}return false;" style="border:0;background:#F4F5F7;width:38px;height:38px;border-radius:50%;font-weight:800;cursor:pointer" id="avatarBtn">G</button></div></div>
@@ -95,7 +181,16 @@ function __md(s){ var e=__escapeHtml(s); e=e.replace(/\*\*([^\*]+)\*\*/g,'<b>$1<
 <div class="warn" style="margin-top:12px"><b>Status Tahap 1:</b> <span id="backendStatus">Mode Lokal — Supabase belum dikonfigurasi. Isi SUPABASE_URL di Account &gt; Konfigurasi.</span></div></div><p style="text-align:center;color:#777;font-size:12px">POWERED BY IdeA1</p></section>
 
 <section id="page-home" class="page"><h2>Welcome to SWARA</h2><p class="small">What would you like to create today?</p>
-<div class="hero"><h2>Give Your Ideas a Voice.</h2><p>Create AI voices, talk with intelligent assistants, and build your own AI agents.</p><button class="btn" style="background:#fff;color:#E5232E" onclick="__safeShow('create');return false;">Create New Voice</button></div>
+<div class="hero">
+<div class="swara-hero-scene" aria-hidden="true">
+  <div class="swara-orbit"></div><div class="swara-orbit orbit-two"></div>
+  <div class="swara-core"></div><span class="swara-spark one"></span><span class="swara-spark two"></span>
+  <div class="swara-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<h2>Give Your Ideas a Voice.</h2>
+<p>Create AI voices, talk with intelligent assistants, and build your own AI agents.</p>
+<button class="btn btn-red" onclick="__safeShow('create');return false;">＋ Create New Voice&nbsp; ›</button>
+</div>
 <h3>Quick Access</h3><div class="grid2"><div class="card quick" onclick="__safeShow('create');return false;"><b>Voice Generator</b><p class="small">Turn text into natural AI speech.</p></div><div class="card quick" onclick="__safeShow('talk');return false;"><b>AI Talk</b><p class="small">Talk with AI in real time.</p></div><div class="card quick" onclick="__safeShow('agents');return false;"><b>AI Agents</b><p class="small">Explore and create intelligent agents.</p></div><div class="card quick" onclick="__safeShow('history');return false;"><b>Recent History</b><p class="small">Access your recent activities.</p></div></div>
 <h3>My AI Agents</h3><div id="myAgentsHome"></div><h3>Recent Projects</h3><div id="recentHome"></div>
 <h3>Usage Overview</h3><div class="card"><div class="row" style="justify-content:space-between"><span>Available Credits</span><b id="credits">97 / 100</b></div><div class="progress" style="margin:10px 0"><i id="creditBar" style="width:97%"></i></div><p class="small">Paket: <b>Free - Tahap 1</b> • Guest maks 3x/hari, 500 karakter.</p><button class="btn btn-ghost" onclick="__safeShow('account');try{__swaraFillCfg();}catch(e){}return false;">View Usage</button></div></section>
@@ -547,4 +642,14 @@ function updateBadge(){
   window.addEventListener('load', function(){ setTimeout(cleanV25, 400); });
 })();
 </script>
-<script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{updateCount();}catch(e){}},500);});window.addEventListener('load',function(){setTimeout(function(){try{updateCount();}catch(e){}},800);});</script></body></html>
+<script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{updateCount();}catch(e){}},500);});window.addEventListener('load',function(){setTimeout(function(){try{updateCount();}catch(e){}},800);});</script>
+<script>
+/* SWARA 3D theme default: dark on first visit; saved user preference still wins. */
+(function(){
+  try{
+    var savedTheme=localStorage.getItem('swara_theme');
+    if(savedTheme==='light') applyTheme('light');
+    else { localStorage.setItem('swara_theme','dark'); applyTheme('dark'); }
+  }catch(e){ try{ applyTheme('dark'); }catch(_){} }
+})();
+</script></body></html>
