@@ -168,6 +168,21 @@ body.dark .btn-ghost{background:linear-gradient(145deg,#30313e,#1d1e29);color:#f
 body.dark .btn-white{background:linear-gradient(145deg,#fff,#e9eaf0);color:#d51f31;border:0}
 body.dark .progress{background:#333441}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* SWARA READ V1 — Document Workspace (3D visual layer) */
+.read-hero{position:relative;overflow:hidden;padding:20px;border-radius:24px;background:radial-gradient(circle at 88% 8%,rgba(255,65,86,.28),transparent 34%),linear-gradient(145deg,#32101d,#17101b 55%,#0d0e17);border:1px solid rgba(255,105,120,.35);box-shadow:0 18px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14);color:#fff;margin:8px 0 18px}
+.read-hero-orb{width:66px;height:66px;float:right;margin:0 5px 5px 12px;border-radius:22px;background:radial-gradient(circle at 30% 25%,#fff,#ff6877 13%,#d71939 46%,#4a0b20 82%);transform:rotate(-13deg) perspective(120px) rotateY(-18deg);box-shadow:inset -8px -10px 14px #260713,0 12px 25px rgba(0,0,0,.45),0 0 28px rgba(255,44,68,.35)}
+.read-upload{display:block;border:1.5px dashed rgba(255,95,112,.55);border-radius:19px;padding:22px 14px;text-align:center;background:linear-gradient(145deg,rgba(48,28,42,.72),rgba(17,18,29,.92));cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.read-upload strong{display:block;font-size:15px;margin:8px 0 4px}.read-upload .read-upload-icon{font-size:30px;filter:drop-shadow(0 4px 8px rgba(255,45,70,.45))}
+.read-chip{display:inline-flex;align-items:center;padding:5px 9px;border-radius:99px;background:rgba(229,35,46,.13);border:1px solid rgba(255,90,105,.22);color:#ff929a;font-size:11px;font-weight:800;margin:3px}
+.read-chapter{background:linear-gradient(145deg,rgba(38,40,56,.94),rgba(16,17,27,.98));border:1px solid rgba(255,255,255,.12);border-radius:17px;padding:13px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.read-chapter textarea{min-height:130px;line-height:1.55;font-size:13px;margin-top:8px}
+.read-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.read-section-title b{font-size:14px}.read-muted{font-size:12px;color:#a7a9b6;line-height:1.5}
+.read-stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);padding:10px;border-radius:13px;text-align:center}.read-stat b{display:block;font-size:18px}.read-stat span{font-size:10px;color:#a7a9b6}
+body:not(.dark) .read-chapter{background:linear-gradient(145deg,#fff,#f2f3f8);border-color:#e2e4ed;color:#171923}
+body:not(.dark) .read-muted{color:#737887}body:not(.dark) .read-stat{background:#f3f4f8;border-color:#e2e4ed}body:not(.dark) .read-stat span{color:#737887}
+#swaraReadStatus{white-space:pre-wrap;line-height:1.5}
+
 </style>
 
 </head><body>
@@ -191,7 +206,7 @@ body.dark .progress{background:#333441}
 <p>Create AI voices, talk with intelligent assistants, and build your own AI agents.</p>
 <button class="btn btn-red" onclick="__safeShow('create');return false;">＋ Create New Voice&nbsp; ›</button>
 </div>
-<h3>Quick Access</h3><div class="grid2"><div class="card quick" onclick="__safeShow('create');return false;"><b>Voice Generator</b><p class="small">Turn text into natural AI speech.</p></div><div class="card quick" onclick="__safeShow('talk');return false;"><b>AI Talk</b><p class="small">Talk with AI in real time.</p></div><div class="card quick" onclick="__safeShow('agents');return false;"><b>AI Agents</b><p class="small">Explore and create intelligent agents.</p></div><div class="card quick" onclick="__safeShow('history');return false;"><b>Recent History</b><p class="small">Access your recent activities.</p></div></div>
+<h3>Quick Access</h3><div class="grid2"><div class="card quick" onclick="__safeShow('create');return false;"><b>Voice Generator</b><p class="small">Turn text into natural AI speech.</p></div><div class="card quick" onclick="__safeShow('talk');return false;"><b>AI Talk</b><p class="small">Talk with AI in real time.</p></div><div class="card quick" onclick="__safeShow('agents');return false;"><b>AI Agents</b><p class="small">Explore and create intelligent agents.</p></div><div class="card quick" onclick="__safeShow('history');return false;"><b>Recent History</b><p class="small">Access your recent activities.</p></div><div class="card quick" onclick="swaraReadOpen();return false;"><b>SWARA READ</b><p class="small">Turn documents into AI audiobook.</p></div></div>
 <h3>My AI Agents</h3><div id="myAgentsHome"></div><h3>Recent Projects</h3><div id="recentHome"></div>
 <h3>Usage Overview</h3><div class="card"><div class="row" style="justify-content:space-between"><span>Available Credits</span><b id="credits">97 / 100</b></div><div class="progress" style="margin:10px 0"><i id="creditBar" style="width:97%"></i></div><p class="small">Paket: <b>Free - Tahap 1</b> • Guest maks 3x/hari, 500 karakter.</p><button class="btn btn-ghost" onclick="__safeShow('account');try{__swaraFillCfg();}catch(e){}return false;">View Usage</button></div></section>
 
@@ -223,6 +238,39 @@ body.dark .progress{background:#333441}
 <div class="card"><h3>Preferensi</h3><label>Tema</label><select id="themeSel" onchange="setTheme(this.value)"><option value="light">Light (Default)</option><option value="dark">Dark</option></select></div><br>
 <div class="card"><h3>Subscription</h3><p>Free — Tahap 1. Pembayaran belum aktif.</p><button class="btn btn-ghost" onclick="alert('Billing belum aktif di Tahap 1.')">Billing History</button></div><br>
 <button class="btn btn-white" onclick="logout()">Logout</button><br><br><button class="btn btn-ghost" style="color:#E5232E" onclick="deleteAccount()">Delete Account</button></section>
+
+
+<section id="page-read" class="page">
+ <div class="row" style="justify-content:space-between;align-items:center"><div><span class="badge">NEW MODULE · READ V1</span><h2 style="margin-bottom:4px">SWARA READ</h2><p class="small" style="margin-top:0">Turn your documents into listening experiences.</p></div><div class="read-hero-orb" aria-hidden="true"></div></div>
+ <div class="read-hero"><div style="font-size:11px;letter-spacing:2px;color:#ff9aa3;font-weight:800">DOCUMENT TO VOICE</div><h3 style="margin:8px 0;font-size:22px;color:#fff">Your documents.<br>Your listening experience.</h3><p style="font-size:13px;line-height:1.55;color:#e4dce2;margin:0">Upload a document, review its chapters, and prepare it for multi-voice narration.</p></div>
+ <div class="card" style="margin-bottom:14px">
+  <div class="row" style="justify-content:space-between"><b>01 · Upload Document</b><span class="read-chip">V1</span></div>
+  <label class="read-upload" for="swaraReadFile" style="margin-top:12px"><span class="read-upload-icon">☁</span><strong>Pilih dokumen dari perangkat</strong><span class="read-muted">PDF · DOCX · TXT · Maksimal 30 MB</span><span class="read-muted" style="display:block;margin-top:7px">File diproses di browser pada tahap awal ini.</span></label>
+  <input id="swaraReadFile" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none" onchange="swaraReadHandleFile(this.files&&this.files[0])">
+  <div id="swaraReadFileInfo" class="read-muted" style="margin-top:10px">Belum ada dokumen dipilih.</div>
+  <p id="swaraReadStatus" class="small" role="status" style="margin:10px 0 0">Pilih file untuk mulai mengekstrak teks.</p>
+ </div>
+ <div id="swaraReadWorkspace" class="hidden">
+  <div class="grid2" style="margin-bottom:14px">
+   <div class="read-stat"><b id="swaraReadChapterCount">0</b><span>BAB / BAGIAN</span></div>
+   <div class="read-stat"><b id="swaraReadWordCount">0</b><span>JUMLAH KATA</span></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+   <div class="read-section-title"><b>02 · Chapter Manager</b><span class="read-chip">Editable</span></div>
+   <p class="read-muted">SWARA mendeteksi judul bab secara otomatis. Periksa dan edit isi setiap bagian sebelum masuk ke proses Multi Voice.</p>
+   <div class="row" style="margin:12px 0"><button class="btn btn-ghost" style="flex:1;padding:11px;font-size:12px" onclick="swaraReadRedetect()">↻ Deteksi Ulang Bab</button><button class="btn btn-ghost" style="flex:1;padding:11px;font-size:12px" onclick="swaraReadAddChapter()">＋ Tambah Bagian</button></div>
+   <div id="swaraReadChapters"></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+   <b>03 · Next: Multi Voice Setup</b>
+   <p class="read-muted">Setelah struktur dokumen siap, tahap berikutnya adalah menetapkan Narator dan karakter dialog untuk setiap bagian.</p>
+   <div class="row" style="flex-wrap:wrap;margin-top:8px"><span class="read-chip">Narrator</span><span class="read-chip">Character A</span><span class="read-chip">Character B</span><span class="read-chip">Chapter-based</span></div>
+   <button class="btn btn-red" style="margin-top:12px" onclick="swaraReadSaveDraft()">Simpan Draft Dokumen</button>
+   <p id="swaraReadSaveStatus" class="small" style="margin-bottom:0"></p>
+  </div>
+ </div>
+ <p class="small" style="text-align:center">SWARA READ V1 · Document Workspace. Audio generation and synchronized Read Along will be added in the next stages.</p>
+</section>
 
 <nav class="nav"><button onclick="__safeShow('home');return false;" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></button><button onclick="__safeShow('create');return false;" data-nav="create"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg><span>Create</span></button><button onclick="__safeShow('talk');return false;" data-nav="talk"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M7.5 10.5h.01M12 10.5h.01M16.5 10.5h.01"/></svg><span>Talk</span></button><button onclick="__safeShow('agents');return false;" data-nav="agents"><svg viewBox="0 0 24 24"><path d="M12 2.5 13.8 8l5.7 1-4.2 3.9 1 5.6L12 15.7 7.7 18.5l1-5.6L4.5 9l5.7-1Z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9Z"/></svg><span>Agents</span></button><button onclick="__safeShow('account');try{__swaraFillCfg();}catch(e){}return false;" data-nav="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>Account</span></button></nav>
 <script>
@@ -952,6 +1000,41 @@ window.saveProject=function(){
 };
 document.addEventListener('DOMContentLoaded',function(){setTimeout(install,500);});
 window.addEventListener('load',function(){setTimeout(install,1000);});
+})();
+</script>
+
+
+<script>
+/* SWARA READ V1 — local document extraction and chapter workspace.
+   TTS generation, cloud persistence and Read Along are intentionally not activated in V1. */
+(function(){
+ 'use strict';
+ var readState={fileName:'',fileType:'',chapters:[],rawText:'',wordCount:0};
+ function readEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function readStatus(msg,isError){var el=document.getElementById('swaraReadStatus');if(el){el.textContent=msg;el.style.color=isError?'#ff858d':'';}}
+ function loadScript(url){return new Promise(function(resolve,reject){var found=[].slice.call(document.scripts).find(function(x){return x.src===url;});if(found){if(found.dataset.loaded==='1')return resolve();found.addEventListener('load',resolve,{once:true});found.addEventListener('error',reject,{once:true});return;}var sc=document.createElement('script');sc.src=url;sc.onload=function(){sc.dataset.loaded='1';resolve();};sc.onerror=function(){reject(new Error('Tidak dapat memuat pustaka pembaca dokumen. Periksa koneksi internet.'));};document.head.appendChild(sc);});}
+ window.swaraReadOpen=function(){if(typeof __safeShow==='function')__safeShow('read');else{document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});var p=document.getElementById('page-read');if(p)p.classList.add('active');} };
+ function normalizeText(t){return String(t||'').replace(/\r/g,'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+ function makeChapters(text){
+  var lines=text.split('\n'),starts=[],rx=/^(?:BAB\s+(?:[IVXLCDM]+|\d+|[A-Z])\b.*|CHAPTER\s+\d+\b.*|BAGIAN\s+\d+\b.*|SECTION\s+\d+\b.*)$/i;
+  for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.length<100&&rx.test(line))starts.push(i);}
+  var parts=[];
+  if(starts.length){if(starts[0]>0){var intro=lines.slice(0,starts[0]).join('\n').trim();if(intro)parts.push({title:'Pendahuluan',text:intro});}for(var j=0;j<starts.length;j++){var end=j+1<starts.length?starts[j+1]:lines.length;var chunk=lines.slice(starts[j],end).join('\n').trim();if(chunk)parts.push({title:(lines[starts[j]].trim()||('Bagian '+(j+1))),text:chunk});}}
+  else{var paras=text.split(/\n\s*\n/),buf='',idx=1;paras.forEach(function(p){if(buf.length+p.length>9000&&buf){parts.push({title:'Bagian '+idx++,text:buf.trim()});buf='';}buf+=(buf?'\n\n':'')+p;});if(buf.trim())parts.push({title:parts.length?'Bagian '+idx:'Dokumen Utama',text:buf.trim()});}
+  return parts.length?parts:[{title:'Dokumen Utama',text:text}];
+ }
+ function updateStats(){var words=(readState.chapters.map(function(c){return c.text;}).join(' ').match(/\S+/g)||[]).length;readState.wordCount=words;var a=document.getElementById('swaraReadChapterCount'),b=document.getElementById('swaraReadWordCount');if(a)a.textContent=readState.chapters.length;if(b)b.textContent=words.toLocaleString('id-ID');}
+ function renderChapters(){var root=document.getElementById('swaraReadChapters');if(!root)return;if(!readState.chapters.length){root.innerHTML='<p class="read-muted">Belum ada bagian dokumen.</p>';return;}root.innerHTML=readState.chapters.map(function(c,i){return '<div class="read-chapter"><div class="read-section-title"><b>▣ '+(i+1)+'. '+readEsc(c.title)+'</b><button type="button" class="btn btn-ghost" style="width:auto;padding:7px 10px;font-size:11px" onclick="swaraReadRemoveChapter('+i+')">Hapus</button></div><input aria-label="Judul bagian '+(i+1)+'" value="'+readEsc(c.title)+'" oninput="swaraReadSetTitle('+i+',this.value)" placeholder="Judul bab"><textarea aria-label="Isi bagian '+(i+1)+'" oninput="swaraReadSetText('+i+',this.value)" placeholder="Isi teks bab">'+readEsc(c.text)+'</textarea><div class="read-muted" style="margin-top:5px">'+((c.text.match(/\S+/g)||[]).length).toLocaleString('id-ID')+' kata</div></div>';}).join('');updateStats();}
+ window.swaraReadSetTitle=function(i,v){if(readState.chapters[i])readState.chapters[i].title=v;};
+ window.swaraReadSetText=function(i,v){if(readState.chapters[i]){readState.chapters[i].text=v;updateStats();}};
+ window.swaraReadRemoveChapter=function(i){if(!readState.chapters[i])return;if(!confirm('Hapus bagian ini dari draft?'))return;readState.chapters.splice(i,1);renderChapters();};
+ window.swaraReadAddChapter=function(){readState.chapters.push({title:'Bagian '+(readState.chapters.length+1),text:''});renderChapters();};
+ window.swaraReadRedetect=function(){if(!readState.rawText)return;readState.chapters=makeChapters(readState.rawText);renderChapters();readStatus('Deteksi ulang selesai. Silakan periksa judul dan isi setiap bagian.');};
+ async function extractFile(file){var ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='txt')return normalizeText(await file.text());if(ext==='docx'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');if(!window.mammoth)throw new Error('Pustaka DOCX belum tersedia.');var ab=await file.arrayBuffer(),out=await window.mammoth.extractRawText({arrayBuffer:ab});return normalizeText(out.value||'');}if(ext==='pdf'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');if(!window.pdfjsLib)throw new Error('Pustaka PDF belum tersedia.');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';var pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,all=[];for(var p=1;p<=pdf.numPages;p++){var pg=await pdf.getPage(p),tc=await pg.getTextContent(),line='';tc.items.forEach(function(it){line+=it.str||'';if(it.hasEOL)line+='\n';else line+=' ';});all.push(line.trim());if(p%5===0)readStatus('Mengekstrak teks PDF... halaman '+p+' dari '+pdf.numPages);}return normalizeText(all.join('\n\n'));}throw new Error('Format belum didukung. Gunakan PDF, DOCX, atau TXT.');}
+ window.swaraReadHandleFile=async function(file){if(!file)return;var info=document.getElementById('swaraReadFileInfo'),workspace=document.getElementById('swaraReadWorkspace');if(file.size>30*1024*1024){readStatus('Ukuran file melebihi batas 30 MB.',true);return;}if(info)info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';if(workspace)workspace.classList.add('hidden');readStatus('Membaca dokumen dan mengekstrak teks...');try{var text=await extractFile(file);if(!text||text.length<2)throw new Error('Tidak ditemukan teks yang dapat diekstrak. Jika PDF berupa hasil scan/foto, fitur OCR akan ditambahkan pada tahap lanjutan.');readState.fileName=file.name;readState.fileType=file.type||file.name.split('.').pop();readState.rawText=text;readState.chapters=makeChapters(text);renderChapters();if(workspace)workspace.classList.remove('hidden');readStatus('Dokumen berhasil dibaca. '+readState.chapters.length+' bagian terdeteksi. Periksa dan edit sebelum melanjutkan.');}catch(e){readStatus('Gagal membaca dokumen: '+e.message,true);}}
+ window.swaraReadSaveDraft=function(){try{var payload={fileName:readState.fileName,fileType:readState.fileType,chapters:readState.chapters,savedAt:new Date().toISOString()};var raw=JSON.stringify(payload);if(raw.length>3500000)throw new Error('Draft terlalu besar untuk penyimpanan browser. Untuk dokumen besar, simpan cloud akan disediakan pada tahap berikutnya.');localStorage.setItem('swara_read_draft_v1',raw);var el=document.getElementById('swaraReadSaveStatus');if(el)el.textContent='Draft berhasil disimpan di perangkat ini. Belum tersinkron ke Supabase.';}catch(e){var el2=document.getElementById('swaraReadSaveStatus');if(el2)el2.textContent='Draft tidak dapat disimpan: '+e.message;}};
+ function restoreDraft(){try{var raw=localStorage.getItem('swara_read_draft_v1');if(!raw)return;var d=JSON.parse(raw);if(!d||!Array.isArray(d.chapters)||!d.chapters.length)return;readState.fileName=d.fileName||'Draft tersimpan';readState.fileType=d.fileType||'';readState.chapters=d.chapters;readState.rawText=d.chapters.map(function(c){return c.text;}).join('\n\n');var info=document.getElementById('swaraReadFileInfo');if(info)info.textContent='Draft lokal: '+readState.fileName;var w=document.getElementById('swaraReadWorkspace');if(w)w.classList.remove('hidden');renderChapters();readStatus('Draft lokal berhasil dipulihkan. Pilih dokumen baru untuk menggantinya.');}catch(e){console.warn('SWARA READ draft restore:',e);}}
+ document.addEventListener('DOMContentLoaded',function(){restoreDraft();});
 })();
 </script>
 
