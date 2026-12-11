@@ -264,9 +264,32 @@ body:not(.dark) .read-muted{color:#737887}body:not(.dark) .read-stat{background:
   <div class="card" style="margin-bottom:14px">
    <b>03 · Next: Multi Voice Setup</b>
    <p class="read-muted">Setelah struktur dokumen siap, tahap berikutnya adalah menetapkan Narator dan karakter dialog untuk setiap bagian.</p>
-   <div class="row" style="flex-wrap:wrap;margin-top:8px"><span class="read-chip">Narrator</span><span class="read-chip">Character A</span><span class="read-chip">Character B</span><span class="read-chip">Chapter-based</span></div>
+   <div class="row" style="flex-wrap:wrap;margin-top:8px"><span class="read-chip">Narrator</span><span class="read-chip">Character</span><span class="read-chip">2 Speakers</span><span class="read-chip">Chapter-based</span></div>
    <button class="btn btn-red" style="margin-top:12px" onclick="swaraReadSaveDraft()">Simpan Draft Dokumen</button>
    <p id="swaraReadSaveStatus" class="small" style="margin-bottom:0"></p>
+  </div>
+  <div class="card" id="swaraReadV2Panel" style="margin-bottom:14px">
+   <div class="row" style="justify-content:space-between;align-items:center"><b>04 · Multi Voice Engine</b><span class="read-chip">V2 BETA</span></div>
+   <p class="read-muted">Atur dua karakter suara, susun dialog, lalu buat audio untuk bab yang dipilih. Format tiap paragraf: <b>Narator:</b> atau <b>Karakter:</b>.</p>
+   <div class="grid2" style="margin-top:12px">
+    <div><label class="read-muted">Suara Narator</label><select id="swaraReadNarratorVoice" class="v31-input"><option value="Kore">Kore — jelas & tenang</option><option value="Aoede">Aoede — hangat</option><option value="Leda">Leda — lembut</option><option value="Zephyr">Zephyr — ringan</option></select></div>
+    <div><label class="read-muted">Suara Karakter</label><select id="swaraReadCharacterVoice" class="v31-input"><option value="Puck">Puck — ekspresif</option><option value="Charon">Charon — berat</option><option value="Fenrir">Fenrir — tegas</option><option value="Orus">Orus — mantap</option></select></div>
+   </div>
+   <label class="read-muted" style="display:block;margin-top:12px">Naskah dialog untuk bab ini</label>
+   <textarea id="swaraReadDialogue" style="min-height:190px" placeholder="Narator: Pagi itu, Rina berjalan menuju sekolah.
+
+Karakter: Selamat pagi! Apa kabar?
+
+Narator: Rina tersenyum dan menjawab."></textarea>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button class="btn btn-ghost" style="flex:1" onclick="swaraReadLoadChapterScript()">Muat teks bagian pertama</button>
+    <button class="btn btn-red" style="flex:1" id="swaraReadGenerateBtn" onclick="swaraReadGenerateAudio()">♫ Generate Multi Voice</button>
+   </div>
+   <p id="swaraReadV2Status" class="read-muted" role="status" style="margin-top:10px"></p>
+   <div id="swaraReadAudioResult" class="hidden" style="margin-top:12px">
+    <audio id="swaraReadAudioPlayer" controls style="width:100%"></audio>
+    <a id="swaraReadAudioDownload" class="btn btn-ghost" download="swara-read-multivoice.wav" style="display:block;text-align:center;margin-top:8px">Unduh Audio WAV</a>
+   </div>
   </div>
  </div>
  <p class="small" style="text-align:center">SWARA READ V1 · Document Workspace. Audio generation and synchronized Read Along will be added in the next stages.</p>
@@ -1025,6 +1048,7 @@ window.addEventListener('load',function(){setTimeout(install,1000);});
  }
  function updateStats(){var words=(readState.chapters.map(function(c){return c.text;}).join(' ').match(/\S+/g)||[]).length;readState.wordCount=words;var a=document.getElementById('swaraReadChapterCount'),b=document.getElementById('swaraReadWordCount');if(a)a.textContent=readState.chapters.length;if(b)b.textContent=words.toLocaleString('id-ID');}
  function renderChapters(){var root=document.getElementById('swaraReadChapters');if(!root)return;if(!readState.chapters.length){root.innerHTML='<p class="read-muted">Belum ada bagian dokumen.</p>';return;}root.innerHTML=readState.chapters.map(function(c,i){return '<div class="read-chapter"><div class="read-section-title"><b>▣ '+(i+1)+'. '+readEsc(c.title)+'</b><button type="button" class="btn btn-ghost" style="width:auto;padding:7px 10px;font-size:11px" onclick="swaraReadRemoveChapter('+i+')">Hapus</button></div><input aria-label="Judul bagian '+(i+1)+'" value="'+readEsc(c.title)+'" oninput="swaraReadSetTitle('+i+',this.value)" placeholder="Judul bab"><textarea aria-label="Isi bagian '+(i+1)+'" oninput="swaraReadSetText('+i+',this.value)" placeholder="Isi teks bab">'+readEsc(c.text)+'</textarea><div class="read-muted" style="margin-top:5px">'+((c.text.match(/\S+/g)||[]).length).toLocaleString('id-ID')+' kata</div></div>';}).join('');updateStats();}
+ window.__swaraReadGetChapters=function(){return readState.chapters;};
  window.swaraReadSetTitle=function(i,v){if(readState.chapters[i])readState.chapters[i].title=v;};
  window.swaraReadSetText=function(i,v){if(readState.chapters[i]){readState.chapters[i].text=v;updateStats();}};
  window.swaraReadRemoveChapter=function(i){if(!readState.chapters[i])return;if(!confirm('Hapus bagian ini dari draft?'))return;readState.chapters.splice(i,1);renderChapters();};
@@ -1035,6 +1059,59 @@ window.addEventListener('load',function(){setTimeout(install,1000);});
  window.swaraReadSaveDraft=function(){try{var payload={fileName:readState.fileName,fileType:readState.fileType,chapters:readState.chapters,savedAt:new Date().toISOString()};var raw=JSON.stringify(payload);if(raw.length>3500000)throw new Error('Draft terlalu besar untuk penyimpanan browser. Untuk dokumen besar, simpan cloud akan disediakan pada tahap berikutnya.');localStorage.setItem('swara_read_draft_v1',raw);var el=document.getElementById('swaraReadSaveStatus');if(el)el.textContent='Draft berhasil disimpan di perangkat ini. Belum tersinkron ke Supabase.';}catch(e){var el2=document.getElementById('swaraReadSaveStatus');if(el2)el2.textContent='Draft tidak dapat disimpan: '+e.message;}};
  function restoreDraft(){try{var raw=localStorage.getItem('swara_read_draft_v1');if(!raw)return;var d=JSON.parse(raw);if(!d||!Array.isArray(d.chapters)||!d.chapters.length)return;readState.fileName=d.fileName||'Draft tersimpan';readState.fileType=d.fileType||'';readState.chapters=d.chapters;readState.rawText=d.chapters.map(function(c){return c.text;}).join('\n\n');var info=document.getElementById('swaraReadFileInfo');if(info)info.textContent='Draft lokal: '+readState.fileName;var w=document.getElementById('swaraReadWorkspace');if(w)w.classList.remove('hidden');renderChapters();readStatus('Draft lokal berhasil dipulihkan. Pilih dokumen baru untuk menggantinya.');}catch(e){console.warn('SWARA READ draft restore:',e);}}
  document.addEventListener('DOMContentLoaded',function(){restoreDraft();});
+})();
+</script>
+
+
+<script>
+/* SWARA READ V2 — two-speaker Gemini TTS */
+(function(){
+ 'use strict';
+ function el(id){return document.getElementById(id);}
+ function status(msg,bad){var x=el('swaraReadV2Status');if(x){x.textContent=msg;x.style.color=bad?'#ff858d':'';}}
+ function parseTurns(raw){
+  var blocks=String(raw||'').replace(/\r/g,'').split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean);
+  var turns=[];
+  blocks.forEach(function(block){
+   var m=block.match(/^(Narator|Karakter)\s*:\s*([\s\S]*)$/i);
+   if(m){turns.push({speaker:/^karakter$/i.test(m[1])?'Karakter':'Narator',text:m[2].trim()});}
+   else{turns.push({speaker:'Narator',text:block});}
+  });
+  return turns.filter(function(t){return t.text;});
+ }
+ window.swaraReadLoadChapterScript=function(){
+  var chapters=window.__swaraReadGetChapters?window.__swaraReadGetChapters():[];
+  if(!chapters.length){status('Unggah dokumen atau pulihkan draft terlebih dahulu.',true);return;}
+  var raw=chapters[0].text||'';
+  var area=el('swaraReadDialogue');if(area)area.value='Narator: '+raw.replace(/\n\s*\n/g,'\n\nNarator: ');
+  status('Teks bagian pertama dimuat sebagai Narator. Tambahkan dialog dengan awalan Karakter: pada paragraf yang sesuai. Proses V2 saat ini dibatasi 7.000 karakter per permintaan.');
+ };
+ function pcmToWavBlob(base64,mime){
+  var binary=atob(base64),bytes=new Uint8Array(binary.length);for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  // Gemini TTS commonly returns mono 24 kHz signed 16-bit PCM. If already WAV, retain it.
+  if(String(mime||'').toLowerCase().indexOf('wav')>=0)return new Blob([bytes],{type:'audio/wav'});
+  var sampleRate=24000,channels=1,bits=16,dataSize=bytes.length,buffer=new ArrayBuffer(44+dataSize),view=new DataView(buffer);
+  function write(s,o){for(var j=0;j<s.length;j++)view.setUint8(o+j,s.charCodeAt(j));}
+  write('RIFF',0);view.setUint32(4,36+dataSize,true);write('WAVE',8);write('fmt ',12);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*channels*bits/8,true);view.setUint16(32,channels*bits/8,true);view.setUint16(34,bits,true);write('data',36);view.setUint32(40,dataSize,true);new Uint8Array(buffer,44).set(bytes);return new Blob([buffer],{type:'audio/wav'});
+ }
+ window.swaraReadGenerateAudio=async function(){
+  var raw=el('swaraReadDialogue')&&el('swaraReadDialogue').value||'';var turns=parseTurns(raw);
+  if(!turns.length){status('Masukkan naskah dialog terlebih dahulu.',true);return;}
+  if(!turns.some(function(t){return t.speaker==='Narator';})||!turns.some(function(t){return t.speaker==='Karakter';})){status('Naskah wajib memiliki minimal satu paragraf Narator: dan satu paragraf Karakter:.',true);return;}
+  var total=turns.reduce(function(n,t){return n+t.text.length;},0);if(total>7000){status('Naskah '+total+' karakter. Batas saat ini 7.000 karakter per proses. Gunakan satu bab atau potongan lebih pendek.',true);return;}
+  var nv=el('swaraReadNarratorVoice').value,cv=el('swaraReadCharacterVoice').value;if(nv===cv){status('Pilih dua suara yang berbeda.',true);return;}
+  var btn=el('swaraReadGenerateBtn');if(btn){btn.disabled=true;btn.textContent='Memproses audio...';}
+  var result=el('swaraReadAudioResult');if(result)result.classList.add('hidden');status('Mengirim '+turns.length+' giliran dialog ke Gemini. Tunggu, proses dapat memerlukan waktu...');
+  try{
+   var response=await fetch('/api/read-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({turns:turns,narratorVoice:nv,characterVoice:cv})});
+   var data=await response.json().catch(function(){return {};});if(!response.ok||data.error)throw new Error(data.error||('Server error HTTP '+response.status));if(!data.audioBase64)throw new Error('Server tidak mengirim audio.');
+   var blob=pcmToWavBlob(data.audioBase64,data.mimeType),url=URL.createObjectURL(blob),player=el('swaraReadAudioPlayer'),link=el('swaraReadAudioDownload');
+   if(player){if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);player.src=url;player.dataset.objectUrl=url;}
+   if(link){link.href=url;link.download='swara-read-multivoice-'+new Date().toISOString().slice(0,10)+'.wav';}
+   if(result)result.classList.remove('hidden');status('Audio berhasil dibuat! Model: '+(data.model||'Gemini TTS')+'. Silakan putar atau unduh file WAV.');
+  }catch(e){status('Gagal membuat audio: '+e.message+' Pastikan GEMINI_API_KEY tersedia di Vercel dan deployment terbaru sudah selesai.',true);}
+  finally{if(btn){btn.disabled=false;btn.textContent='♫ Generate Multi Voice';}}
+ };
 })();
 </script>
 
